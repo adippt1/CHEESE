@@ -2324,12 +2324,7 @@ with st.container(key=_motion_key):
                     *ACS Energy Letters*, **7**, 2685–2693.
                     [https://doi.org/10.1021/acsenergylett.2c01106](https://doi.org/10.1021/acsenergylett.2c01106).
 
-                # 14. Yang, K., Li, M., Subramanian, S., Blommaert, M. A.,
-                #     Smith, W. A., and Burdyny, T. (2021).
-                #     Cation-driven increases of CO₂ utilization in a bipolar
-                #     membrane electrode assembly for CO₂ electrolysis.
-                #     *ACS Energy Letters*, **6**, 4291–4298.
-                #     [https://doi.org/10.1021/acsenergylett.1c02058](https://doi.org/10.1021/acsenergylett.1c02058).
+
             """)
 
         # -------------------- Tab: Calculator (Area/j with S or Inlet) --------------------
