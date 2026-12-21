@@ -2246,90 +2246,90 @@ with st.container(key=_motion_key):
             [https://doi.org/10.11578/DC.20260909.3](https://doi.org/10.11578/DC.20260909.3).
             """)
 
-            st.subheader("References")
+            # st.subheader("References")
             
 
-            st.markdown("""
-                1. Nitopi, S., et al. (2019).
-                   Progress and perspectives of electrochemical CO₂ reduction on
-                   copper in aqueous electrolyte.
-                   *Chemical Reviews*, **119**, 7610–7672.
-                   [https://doi.org/10.1021/acs.chemrev.8b00705](https://doi.org/10.1021/acs.chemrev.8b00705).
+            # st.markdown("""
+            #     1. Nitopi, S., et al. (2019).
+            #        Progress and perspectives of electrochemical CO₂ reduction on
+            #        copper in aqueous electrolyte.
+            #        *Chemical Reviews*, **119**, 7610–7672.
+            #        [https://doi.org/10.1021/acs.chemrev.8b00705](https://doi.org/10.1021/acs.chemrev.8b00705).
 
-                2. Green, D. W., and Perry, R. H., eds. (2008).
-                   *Perry’s Chemical Engineers’ Handbook*, 8th ed.,
-                   Tables 2-3 and 2-5. For the ice-reference coefficients, see
-                   [Buck Research Instruments, CR-1A User’s Manual, Appendix 1, p. 21](https://www.hygrometers.com/wp-content/uploads/CR-1A-users-manual-2009-12.pdf).
+            #     2. Green, D. W., and Perry, R. H., eds. (2008).
+            #        *Perry’s Chemical Engineers’ Handbook*, 8th ed.,
+            #        Tables 2-3 and 2-5. For the ice-reference coefficients, see
+            #        [Buck Research Instruments, CR-1A User’s Manual, Appendix 1, p. 21](https://www.hygrometers.com/wp-content/uploads/CR-1A-users-manual-2009-12.pdf).
 
-                3. NIST Chemistry WebBook.
-                   *NIST Standard Reference Database Number 69*.
-                   [https://webbook.nist.gov/chemistry/](https://webbook.nist.gov/chemistry/).
+            #     3. NIST Chemistry WebBook.
+            #        *NIST Standard Reference Database Number 69*.
+            #        [https://webbook.nist.gov/chemistry/](https://webbook.nist.gov/chemistry/).
 
-                4. Grim, R. G., Badgett, A., Braunecker, W. A., Guarnieri, M. T.,
-                   Habas, S. E., Hahn, C., Neyerlin, K., Prajapati, A., Ruddy, D. A.,
-                   and Walker, R. Z. (2026).
-                   The chemistry of CO₂ conversion: A review.
-                   *Chemical Reviews*, **126**, 5028–5082.
-                   [https://doi.org/10.1021/acs.chemrev.5c00361](https://doi.org/10.1021/acs.chemrev.5c00361).
+            #     4. Grim, R. G., Badgett, A., Braunecker, W. A., Guarnieri, M. T.,
+            #        Habas, S. E., Hahn, C., Neyerlin, K., Prajapati, A., Ruddy, D. A.,
+            #        and Walker, R. Z. (2026).
+            #        The chemistry of CO₂ conversion: A review.
+            #        *Chemical Reviews*, **126**, 5028–5082.
+            #        [https://doi.org/10.1021/acs.chemrev.5c00361](https://doi.org/10.1021/acs.chemrev.5c00361).
 
-                5. Goldman, M., Prajapati, A., Duoss, E., Baker, S., and Hahn, C. (2023).
-                   Bridging fundamental science and applied science to accelerate
-                   CO₂ electrolyzer scale-up.
-                   *Current Opinion in Electrochemistry*, **39**, 101248.
-                   [https://doi.org/10.1016/j.coelec.2023.101248](https://doi.org/10.1016/j.coelec.2023.101248).
+            #     5. Goldman, M., Prajapati, A., Duoss, E., Baker, S., and Hahn, C. (2023).
+            #        Bridging fundamental science and applied science to accelerate
+            #        CO₂ electrolyzer scale-up.
+            #        *Current Opinion in Electrochemistry*, **39**, 101248.
+            #        [https://doi.org/10.1016/j.coelec.2023.101248](https://doi.org/10.1016/j.coelec.2023.101248).
 
-                6. Goldman, M. (2026).
-                   A guide to performing CO₂ electrolysis in zero-gap electrolyzers.
-                   *Chem Catalysis*, **6**, 101630.
-                   [https://doi.org/10.1016/j.checat.2025.101630](https://doi.org/10.1016/j.checat.2025.101630).
+            #     6. Goldman, M. (2026).
+            #        A guide to performing CO₂ electrolysis in zero-gap electrolyzers.
+            #        *Chem Catalysis*, **6**, 101630.
+            #        [https://doi.org/10.1016/j.checat.2025.101630](https://doi.org/10.1016/j.checat.2025.101630).
 
-                7. Rabinowitz, J. A., and Kanan, M. W. (2020).
-                   The future of low-temperature carbon dioxide electrolysis depends
-                   on solving one basic problem.
-                   *Nature Communications*, **11**, 5231.
-                   [https://doi.org/10.1038/s41467-020-19135-8](https://doi.org/10.1038/s41467-020-19135-8).
+            #     7. Rabinowitz, J. A., and Kanan, M. W. (2020).
+            #        The future of low-temperature carbon dioxide electrolysis depends
+            #        on solving one basic problem.
+            #        *Nature Communications*, **11**, 5231.
+            #        [https://doi.org/10.1038/s41467-020-19135-8](https://doi.org/10.1038/s41467-020-19135-8).
 
-                8. Ma, M., Clark, E. L., Therkildsen, K. T., Dalsgaard, S.,
-                   Chorkendorff, I., and Seger, B. (2020).
-                   Insights into the carbon balance for CO₂ electroreduction on Cu
-                   using gas diffusion electrode reactor designs.
-                   *Energy & Environmental Science*, **13**, 977–985.
-                   [https://doi.org/10.1039/D0EE00047G](https://doi.org/10.1039/D0EE00047G).
+            #     8. Ma, M., Clark, E. L., Therkildsen, K. T., Dalsgaard, S.,
+            #        Chorkendorff, I., and Seger, B. (2020).
+            #        Insights into the carbon balance for CO₂ electroreduction on Cu
+            #        using gas diffusion electrode reactor designs.
+            #        *Energy & Environmental Science*, **13**, 977–985.
+            #        [https://doi.org/10.1039/D0EE00047G](https://doi.org/10.1039/D0EE00047G).
 
-                9. Ozden, A., García de Arquer, F. P., Huang, J. E., Wicks, J.,
-                   Sisler, J., Miao, R. K., O’Brien, C. P., Lee, G., Wang, X.,
-                   Ip, A. H., et al. (2022).
-                   Carbon-efficient carbon dioxide electrolysers.
-                   *Nature Sustainability*, **5**, 563–573.
-                   [https://doi.org/10.1038/s41893-022-00879-8](https://doi.org/10.1038/s41893-022-00879-8).
+            #     9. Ozden, A., García de Arquer, F. P., Huang, J. E., Wicks, J.,
+            #        Sisler, J., Miao, R. K., O’Brien, C. P., Lee, G., Wang, X.,
+            #        Ip, A. H., et al. (2022).
+            #        Carbon-efficient carbon dioxide electrolysers.
+            #        *Nature Sustainability*, **5**, 563–573.
+            #        [https://doi.org/10.1038/s41893-022-00879-8](https://doi.org/10.1038/s41893-022-00879-8).
 
-                10. Clark, E. L., Resasco, J., Landers, A., Lin, J., Chung, L.-T.,
-                    Walton, A., Hahn, C., Jaramillo, T. F., and Bell, A. T. (2018).
-                    Standards and protocols for data acquisition and reporting for
-                    studies of the electrochemical reduction of carbon dioxide.
-                    *ACS Catalysis*, **8**, 6560–6570.
-                    [https://doi.org/10.1021/acscatal.8b01340](https://doi.org/10.1021/acscatal.8b01340).
+            #     10. Clark, E. L., Resasco, J., Landers, A., Lin, J., Chung, L.-T.,
+            #         Walton, A., Hahn, C., Jaramillo, T. F., and Bell, A. T. (2018).
+            #         Standards and protocols for data acquisition and reporting for
+            #         studies of the electrochemical reduction of carbon dioxide.
+            #         *ACS Catalysis*, **8**, 6560–6570.
+            #         [https://doi.org/10.1021/acscatal.8b01340](https://doi.org/10.1021/acscatal.8b01340).
 
-                11. Jouny, M., Luc, W., and Jiao, F. (2018).
-                    General techno-economic analysis of CO₂ electrolysis systems.
-                    *Industrial & Engineering Chemistry Research*, **57**, 2165–2177.
-                    [https://doi.org/10.1021/acs.iecr.7b03514](https://doi.org/10.1021/acs.iecr.7b03514).
+            #     11. Jouny, M., Luc, W., and Jiao, F. (2018).
+            #         General techno-economic analysis of CO₂ electrolysis systems.
+            #         *Industrial & Engineering Chemistry Research*, **57**, 2165–2177.
+            #         [https://doi.org/10.1021/acs.iecr.7b03514](https://doi.org/10.1021/acs.iecr.7b03514).
 
-                12. Belsa, B., Xia, L., and García de Arquer, F. P. (2024).
-                    CO₂ electrolysis technologies: Bridging the gap toward
-                    scale-up and commercialization.
-                    *ACS Energy Letters*, **9**, 4293–4305.
-                    [https://doi.org/10.1021/acsenergylett.4c00955](https://doi.org/10.1021/acsenergylett.4c00955).
+            #     12. Belsa, B., Xia, L., and García de Arquer, F. P. (2024).
+            #         CO₂ electrolysis technologies: Bridging the gap toward
+            #         scale-up and commercialization.
+            #         *ACS Energy Letters*, **9**, 4293–4305.
+            #         [https://doi.org/10.1021/acsenergylett.4c00955](https://doi.org/10.1021/acsenergylett.4c00955).
 
-                13. Hawks, S. A., Ehlinger, V. M., Moore, T., Duoss, E. B.,
-                    Beck, V. A., Weber, A. Z., and Baker, S. E. (2022).
-                    Analyzing production rate and carbon utilization trade-offs
-                    in CO₂RR electrolyzers.
-                    *ACS Energy Letters*, **7**, 2685–2693.
-                    [https://doi.org/10.1021/acsenergylett.2c01106](https://doi.org/10.1021/acsenergylett.2c01106).
+            #     13. Hawks, S. A., Ehlinger, V. M., Moore, T., Duoss, E. B.,
+            #         Beck, V. A., Weber, A. Z., and Baker, S. E. (2022).
+            #         Analyzing production rate and carbon utilization trade-offs
+            #         in CO₂RR electrolyzers.
+            #         *ACS Energy Letters*, **7**, 2685–2693.
+            #         [https://doi.org/10.1021/acsenergylett.2c01106](https://doi.org/10.1021/acsenergylett.2c01106).
 
                 
-            """)
+            # """)
     
 
         # -------------------- Tab: Calculator (Area/j with S or Inlet) --------------------
