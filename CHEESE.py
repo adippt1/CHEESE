@@ -306,8 +306,9 @@ def sanitize_numeric_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 # -------------------- Product properties  --------------------
 
-# E0 values are  display values from this review (except MGO,
-# whose E0 wasn't available at the time of writing the code so I removed it): https://doi.org/10.1021/acs.chemrev.8b00705
+# E0 stores the reversible cell voltage used in the energy calculation.
+# E0 = 1.23 V - Ered (Nitopi et al., Table 2, doi:10.1021/acs.chemrev.8b00705).
+# Use aqueous reference states for the oxygenates below. MGO has no assigned E0.
 # Corrected heating values use NIST SRD 69 thermochemistry at 298.15 K:
 # CO: (393.51 - 110.53)/28.010 = 10.10 MJ/kg, LHV = HHV.
 # Ethylene: HHV = 1411.20/28.054 = 50.30 MJ/kg.
@@ -331,12 +332,29 @@ PRODUCTS: List[Dict] = [
     {"Product": "H₂",         "Phase": "gas",    "MW (g/mol)": 2.016,  "nₑ⁻ to product": 2,  "co2_per_mol": 0.0, "LHV (MJ/kg)": 120.0, "HHV (MJ/kg)": 141.9,"ρ_liq (kg/L)": np.nan, "E0 (V) [display]": 1.23},
     {"Product": "CH₄",        "Phase": "gas",    "MW (g/mol)": 16.043, "nₑ⁻ to product": 8,  "co2_per_mol": 1.0, "LHV (MJ/kg)": 50.0,  "HHV (MJ/kg)": 55.5, "ρ_liq (kg/L)": np.nan, "E0 (V) [display]": 1.06},
     {"Product": "C₂H₄",       "Phase": "gas",    "MW (g/mol)": 28.054, "nₑ⁻ to product": 12, "co2_per_mol": 2.0, "LHV (MJ/kg)": 47.2,  "HHV (MJ/kg)": 50.3, "ρ_liq (kg/L)": np.nan, "E0 (V) [display]": 1.15},
-    # Liquids (at ~25 °C)
+    # Liquid-equivalent reporting. Densities use their individual reference temperatures.
     {"Product": "Methanol",   "Phase": "liquid", "MW (g/mol)": 32.042, "nₑ⁻ to product": 6,  "co2_per_mol": 1.0, "LHV (MJ/kg)": 19.9,  "HHV (MJ/kg)": 22.7, "ρ_liq (kg/L)": 0.791, "E0 (V) [display]": 1.20},
     {"Product": "Ethanol",    "Phase": "liquid", "MW (g/mol)": 46.069, "nₑ⁻ to product": 12, "co2_per_mol": 2.0, "LHV (MJ/kg)": 26.8,  "HHV (MJ/kg)": 29.7, "ρ_liq (kg/L)": 0.789, "E0 (V) [display]": 1.14},
     {"Product": "Formate",    "Phase": "liquid", "MW (g/mol)": 46.026, "nₑ⁻ to product": 2,  "co2_per_mol": 1.0, "LHV (MJ/kg)": 4.58,  "HHV (MJ/kg)": 5.53, "ρ_liq (kg/L)": 1.220, "E0 (V) [display]": 1.35},
     {"Product": "Acetate",    "Phase": "liquid", "MW (g/mol)": 60.052, "nₑ⁻ to product": 8, "co2_per_mol": 2.0, "LHV (MJ/kg)": (875.16 - 2 * 44.004) / 60.052, "HHV (MJ/kg)": 875.16 / 60.052, "ρ_liq (kg/L)": 1.049, "E0 (V) [display]": 1.12},
     {"Product": "MGO",        "Phase": "liquid", "MW (g/mol)": 72.060, "nₑ⁻ to product": 12, "co2_per_mol": 3.0, "LHV (MJ/kg)": np.nan,"HHV (MJ/kg)": np.nan,"ρ_liq (kg/L)": 1.050, "E0 (V) [display]": np.nan},
+    # NIST SRD 69, SI S16. Combustion enthalpy magnitudes in kJ/mol.
+    # Acetaldehyde: 2(393.51) + 2(285.830) - 196.4 = 1162.28.
+    {"Product": "n-propanol", "Phase": "liquid",
+     "MW (g/mol)": 60.095, "nₑ⁻ to product": 18, "co2_per_mol": 3.0,
+     "LHV (MJ/kg)": (2021.31 - 4 * 44.004) / 60.095,
+     "HHV (MJ/kg)": 2021.31 / 60.095,
+     "ρ_liq (kg/L)": 0.803, "E0 (V) [display]": 1.13},
+    {"Product": "Acetaldehyde", "Phase": "liquid",
+     "MW (g/mol)": 44.0526, "nₑ⁻ to product": 10, "co2_per_mol": 2.0,
+     "LHV (MJ/kg)": (1162.28 - 2 * 44.004) / 44.0526,
+     "HHV (MJ/kg)": 1162.28 / 44.0526,
+     "ρ_liq (kg/L)": 0.7834, "E0 (V) [display]": 1.17},
+    {"Product": "Propanal", "Phase": "liquid",
+     "MW (g/mol)": 58.0791, "nₑ⁻ to product": 16, "co2_per_mol": 3.0,
+     "LHV (MJ/kg)": (1816.50 - 3 * 44.004) / 58.0791,
+     "HHV (MJ/kg)": 1816.50 / 58.0791,
+     "ρ_liq (kg/L)": 0.805, "E0 (V) [display]": 1.14},
 ]
 
 PRODUCT_LIST = [p["Product"] for p in PRODUCTS]
@@ -351,6 +369,8 @@ def product_label(product: str) -> str:
         return "Formate (formic-acid equivalents)"
     if product == "Acetate":
         return "Acetate (acetic-acid equivalents)"
+    if product == "Propanal":
+        return "Propionaldehyde (propanal)"
     return "Methylglyoxal (MGO)" if product == "MGO" else product
 
 def minimum_gross_feed_slpm(product_slpm: float, carbonate_ratio: float, dissolved_fraction: float) -> float:
@@ -406,7 +426,8 @@ def display_to_slpm(flow_display: float) -> float:
 
 def format_gas_flow(flow_slpm: float) -> str:
     """Format an internal SLPM value in the selected display unit."""
-    return f"{slpm_to_display(flow_slpm):,.3f}"
+    decimals = 3 if GAS_FLOW_UNIT == "SCCM" else 6
+    return f"{slpm_to_display(flow_slpm):,.{decimals}f}"
 
 
 def liquid_rate_to_display(kg_h: float, L_h: Optional[float], unit: Optional[str] = None) -> float:
@@ -509,6 +530,7 @@ def gas_flow_number_input(
         f"{base_label} ({GAS_FLOW_UNIT})",
         min_value=0.0,
         step=slpm_to_display(step_slpm),
+        format="%.3f" if GAS_FLOW_UNIT == "SCCM" else "%.6f",
         key=key,
     )
 
@@ -756,8 +778,7 @@ def initialize_shared_fe_state() -> None:
             st.session_state[global_key] = (90.0 if product == "CO" else 0.0) if recovered_value is None else recovered_value
         for section in FE_SYNC_SECTIONS:
             widget_key = _section_fe_key(section, product)
-            if widget_key not in st.session_state:
-                st.session_state[widget_key] = float(st.session_state[global_key])
+            st.session_state[widget_key] = float(st.session_state[global_key])
 
 def sync_fe_from_tab(section_key: str, product: str) -> None:
     """Propagate an FE edit from any tab to every other FE grid."""
@@ -1029,7 +1050,8 @@ def build_sensitivity_table_S(core: Dict[str, float], S_min: float, S_max: float
         util = 1.0 / S
         co2_in_slpm = S * co2_min_slpm
         co2_out_slpm = co2_in_slpm - co2_min_slpm
-        gas_total_out_slpm = max(1e-9, co2_out_slpm + gas_prod_total_slpm)
+        gas_total_out_slpm = co2_out_slpm + gas_prod_total_slpm
+        divisor = gas_total_out_slpm if gas_total_out_slpm > EPS else np.nan
 
         row = {
             "Stoich S (inlet/min)": S,
@@ -1037,11 +1059,11 @@ def build_sensitivity_table_S(core: Dict[str, float], S_min: float, S_max: float
             f"CO2 Inlet ({GAS_FLOW_UNIT})": slpm_to_display(co2_in_slpm),
             f"CO2 Outlet ({GAS_FLOW_UNIT})": slpm_to_display(co2_out_slpm),
             f"Gas Total Outlet ({GAS_FLOW_UNIT})": slpm_to_display(gas_total_out_slpm),
-            "CO2 vol%": 100 * co2_out_slpm / gas_total_out_slpm,
+            "CO2 vol%": 100 * co2_out_slpm / divisor,
         }
         for p in GASES:
             row[f"{p} ({GAS_FLOW_UNIT})"] = slpm_to_display(gas_prod_slpm[p])
-            row[f"{p} vol%"] = 100 * gas_prod_slpm[p] / gas_total_out_slpm
+            row[f"{p} vol%"] = 100 * gas_prod_slpm[p] / divisor
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -1057,7 +1079,8 @@ def build_sensitivity_table_U(core: Dict[str, float], Umin_pct: float, Umax_pct:
         S = 1.0 / U
         co2_in_slpm = S * co2_min_slpm
         co2_out_slpm = co2_in_slpm - co2_min_slpm
-        gas_total_out_slpm = max(1e-9, co2_out_slpm + gas_prod_total_slpm)
+        gas_total_out_slpm = co2_out_slpm + gas_prod_total_slpm
+        divisor = gas_total_out_slpm if gas_total_out_slpm > EPS else np.nan
 
         row = {
             "Utilization (%)": U_pct,
@@ -1065,11 +1088,11 @@ def build_sensitivity_table_U(core: Dict[str, float], Umin_pct: float, Umax_pct:
             f"CO2 Inlet ({GAS_FLOW_UNIT})": slpm_to_display(co2_in_slpm),
             f"CO2 Outlet ({GAS_FLOW_UNIT})": slpm_to_display(co2_out_slpm),
             f"Gas Total Outlet ({GAS_FLOW_UNIT})": slpm_to_display(gas_total_out_slpm),
-            "CO2 vol%": 100 * co2_out_slpm / gas_total_out_slpm,
+            "CO2 vol%": 100 * co2_out_slpm / divisor,
         }
         for p in GASES:
             row[f"{p} ({GAS_FLOW_UNIT})"] = slpm_to_display(gas_prod_slpm[p])
-            row[f"{p} vol%"] = 100 * gas_prod_slpm[p] / gas_total_out_slpm
+            row[f"{p} vol%"] = 100 * gas_prod_slpm[p] / divisor
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -1230,7 +1253,7 @@ def render_cost_per_test() -> None:
 
     if n_cells > 1:
         st.caption(
-            f"The exploded view includes {n_cells - 1} thin bipolar plate(s), one between each pair of adjacent cells."
+            f"The full stack uses {n_cells - 1} bipolar plate(s). The schematic shows up to five cells."
         )
     else:
         st.caption("A single cell does not require an inter-cell bipolar plate.")
@@ -1403,11 +1426,10 @@ def render_cost_per_test() -> None:
     total_cost_per_test = float(cost_df["Allocated cost per test ($)"].sum())
     direct_stack_purchase = float(cost_df.loc[cost_df["Component"] != "Other consumables", "Full purchase cost ($)"].sum())
     cost_per_cell_test = total_cost_per_test / max(n_cells, 1)
-    cost_per_active_cm2 = total_cost_per_test / max(total_active_area_cm2, EPS)
+    cost_per_active_cm2 = total_cost_per_test / total_active_area_cm2 if total_active_area_cm2 > EPS else np.nan
     cost_df["Share of test cost (%)"] = (
         100.0 * cost_df["Allocated cost per test ($)"] / total_cost_per_test
-        if total_cost_per_test > EPS
-        else 0.0
+        if total_cost_per_test > EPS else np.nan
     )
 
     st.markdown("### 3. Materials-cost result")
@@ -1419,7 +1441,8 @@ def render_cost_per_test() -> None:
     with m3:
         st.metric("Full new layer set", f"${direct_stack_purchase:,.2f}")
     with m4:
-        st.metric("Cost / total active area", f"${cost_per_active_cm2:,.4f}/cm²")
+        st.metric("Cost / total active area",
+                  f"${cost_per_active_cm2:,.4f}/cm²" if np.isfinite(cost_per_active_cm2) else "—")
 
     st.markdown(
         f"**Calculation basis:** {active_area_cm2:,.1f} cm² active area/cell · "
@@ -1851,7 +1874,7 @@ def render_Simple_mode() -> None:
                 st.session_state["Simple_target_unit"] = "kg/h"
             target_unit = st.selectbox("Target production unit", target_units, key="Simple_target_unit")
         st.caption("Target is the amount formed electrochemically before recovery or separation losses. "
-                   "Liquid volume targets are pure-product equivalents; formate uses a formic-acid equivalent.")
+                   "Liquid volumes are neat-product equivalents. Formate and acetate use the corresponding acid equivalents.")
         if not fe_valid:
             return
         try:
@@ -1912,7 +1935,7 @@ def render_Simple_mode() -> None:
         )
 
     st.caption(
-        "Need multi-product FE inputs, experimental crossover decoding, gas-condition conversions, "
+        "Need multi-product FE inputs, experimental carbon balances, gas-condition conversions, "
         "energy sensitivity, stack heatmaps, or durability modeling? Select Advanced in the sidebar."
     )
 
@@ -1930,10 +1953,10 @@ Simple Mode tracks **one carbon-containing product plus H₂**. Use Advanced Mod
 
 **Suggested workflow:**
 
-1. **Choose your carbon product.** Enter its Faradaic efficiency (FE) and the H₂ FE. Their total must not exceed 100%. Any remaining fraction represents unassigned current.
-2. **Choose your calculation goal.** Estimate product formation from electrode area, determine electrode area from available CO₂ feed, or calculate CO₂ feed requirements for your operating conditions.
-3. **Enter the operating inputs.** Specify the current density, cell voltage, and the area or feed required for your selected calculation. Set the number of identical cells in the sidebar.
-4. **Review the results.** Examine product rates, CO₂ requirements, utilization, and energy results. Check any warnings before using the estimates.
+1. **Choose your calculation.** Predict production from area or size the electrode from available CO₂ or a production target.
+2. **Choose the carbon product.** Enter its FE and the H₂ FE. The total cannot exceed 100%. Any remainder is unassigned.
+3. **Enter the operating conditions.** Set current density, voltage, utilization and cell count. Enter the area, CO₂ feed or production target.
+4. **Review the results.** Check the product rate, CO₂ requirements, area and DC power.
 5. **Estimate your experimental material cost.** Open **Materials Cost/Test** to estimate the anode, membrane, cathode, and other consumable costs allocated to one experiment.
 
 **Calculation assumptions:**
@@ -1941,15 +1964,14 @@ Simple Mode tracks **one carbon-containing product plus H₂**. Use Advanced Mod
 - Gas inputs and outputs use the **SCCM or SLPM** unit selected in the sidebar.
 - Gas flows are treated as **dry standard flows**.
 - The **Calculation assumptions** sidebar section lets you select the STP or SATP molar-volume basis.
-- Liquid-product rates are displayed in **mg/h**.
+- Simple Mode selects **mg/h, g/h or kg/h** for liquid products based on the formation rate.
 - A stack is treated as multiple identical cells.
 
 **Moving to Advanced Mode:**
 
-- Switch to **Advanced** for multi-product FE inputs, detailed carbon accounting, experimental crossover decoding, gas-condition conversions, sensitivity analysis, and durability modeling.
-- Use **Copy Simple inputs to Advanced** to transfer your Simple scenario into the shared Advanced operating point.
-- Copying replaces the Advanced operating point and FE distribution with your selected carbon product plus H₂.
-- Switching modes alone preserves your Advanced inputs.
+- Switch to **Advanced** for multiproduct operation, carbon balances and sensitivity calculations.
+- **Copy Simple inputs to Advanced** replaces the shared operating point and FE split with the current Simple case.
+- Switching modes alone retains the shared Advanced operating point. Recheck settings specific to each tab.
 
 💡 **Tips:**
 
@@ -1962,9 +1984,13 @@ Simple Mode tracks **one carbon-containing product plus H₂**. Use Advanced Mod
 ### Advanced Mode: Quick Guide
 
 **Purpose:**  
-This dashboard helps estimate CO₂ electrolyzer scaling parameters, product outputs, and sensitivities.
-- Gas products: H₂, CO, CH₄, C₂H₄
-- Liquid products: Methanol, Ethanol, Formate, Acetate, Methylglyoxal (MGO)
+This dashboard translates gas-fed MEA operating conditions into material and electricity requirements.
+        """)
+        st.markdown(
+            "- Gas products: " + ", ".join(GASES) + "\n"
+            "- Liquid equivalents: " + ", ".join(product_label(p) for p in LIQUIDS)
+        )
+        st.markdown("""
 
 **Suggested workflow:**  
 Calculator → Carbon & Energy → Area Sizing → CO₂ Utilization → Area × Stack → Durability → Materials Cost/Test.
@@ -1988,7 +2014,7 @@ Stoich is the "Stoichiometry". It is the ratio of actual CO₂ fed to the theore
 
 
 - **Carbon & Energy:**  
-  Choose **Plan from performance assumptions** for deployment scenarios or **Decode an experiment** to infer CO₂ loss/crossover from measured inlet flow, outlet flow, and GC composition. Both workflows provide carbon metrics and improved Sankey diagrams. The same tab reports product-specific energy efficiency and specific electricity consumption.
+  Choose **Plan from performance assumptions** to estimate gross and fresh CO₂ demand. Use **Decode an experiment** to quantify unaccounted carbon from measured streams. Investigate other losses before attributing a residual to crossover.
 
 - **Area Sizing:**  
   Provides the **required electrode area** per unit and total area from available CO₂ feed or a target product rate.  
@@ -2060,7 +2086,7 @@ with st.container(key=_motion_key):
         with tab_simple_calc, tab_validation_scope():
             render_Simple_mode()
             st.caption("Copying replaces the Advanced operating point and FE distribution with "
-                       "the selected carbon product plus H₂. Switching modes alone preserves Advanced inputs.")
+                       "the selected carbon product plus H₂. Switching modes alone retains the shared Advanced operating point.")
             st.button("Copy Simple inputs to Advanced", key="simple_copy_advanced",
                       on_click=copy_simple_to_advanced, args=(mv_L_per_mol, int(n_units_global)))
             if st.session_state.get("simple_copy_status"):
@@ -2135,16 +2161,18 @@ with st.container(key=_motion_key):
             display_df[f"ρ (gas @ {basis_label.split('—')[0].strip()}) [{gas_density_unit}]"] = rho_gas_si
             display_df[f"ρ (liquid) [{liq_density_unit}]"] = products_df["ρ_liq (kg/L)"]
 
+            display_df.rename(columns={"E0 (V) [display]": "E°cell (V)"}, inplace=True)
             st.dataframe(
                 display_df,
                 use_container_width=True,
                 column_config={
-                    "MW (g/mol)": st.column_config.NumberColumn("MW (g/mol)", format="%.3f"),
-                    "nₑ⁻ to product": st.column_config.NumberColumn("nₑ⁻ to product", format="%d"),
+                    "MW (g/mol)": st.column_config.NumberColumn(format="%.4f"),
+                    "nₑ⁻ to product": st.column_config.NumberColumn(format="%d"),
                     "co2_per_mol": st.column_config.NumberColumn("CO₂ per mol product", format="%.2f"),
-                    "LHV (MJ/kg)": st.column_config.NumberColumn("LHV (MJ/kg)", format="%.2f"),
-                    "HHV (MJ/kg)": st.column_config.NumberColumn("HHV (MJ/kg)", format="%.2f"),
-                    "E0 (V) [display]": st.column_config.NumberColumn("E⁰ (V) [display only]", format="%.2f"),
+                    "LHV (MJ/kg)": st.column_config.NumberColumn(format="%.3f"),
+                    "HHV (MJ/kg)": st.column_config.NumberColumn(format="%.3f"),
+                    "E°cell (V)": st.column_config.NumberColumn(format="%.2f"),
+                    f"ρ (liquid) [{liq_density_unit}]": st.column_config.NumberColumn(format="%.4f"),
                 },
             )
             st.caption(
@@ -2155,7 +2183,17 @@ with st.container(key=_motion_key):
                 "MGO density is an approximate "
                 "screening input; its heating values and equilibrium potential are unavailable."
             )
-            with st.expander("Heating-value sources and definitions", expanded=False):
+            with st.expander("Property sources and reference states", expanded=False):
+                st.markdown(
+                    "The reversible cell voltage is 1.23 V minus the reduction potential "
+                    "in [Nitopi et al., Table 2](https://doi.org/10.1021/acs.chemrev.8b00705). "
+                    "It enters the thermodynamic efficiency calculation. Oxygenates use "
+                    "aqueous reference states. The heating values below use liquid oxygenates. "
+                    "Liquid densities are reference values for converting mass to equivalent volume. "
+                    "For [n-propanol](https://pubchem.ncbi.nlm.nih.gov/compound/1031) and "
+                    "[propanal](https://pubchem.ncbi.nlm.nih.gov/compound/527) the reference is 20 °C, "
+                    "and for [acetaldehyde](https://pubchem.ncbi.nlm.nih.gov/compound/177) it is 18 °C."
+                )
                 st.markdown(
                     "HHV uses liquid water as a combustion product; LHV uses water vapor. "
                     "Both are referenced to approximately 25 °C. Corrected values use "
@@ -2171,7 +2209,12 @@ with st.container(key=_motion_key):
                     "the vaporization enthalpy of two moles of combustion water. "
                     "Acetic-acid density is from [NIOSH method 1603]"
                     "(https://www.cdc.gov/niosh/docs/2003-154/pdfs/1603.pdf). "
-                    "Other heating values are retained as rounded screening constants."
+                    "Liquid combustion enthalpy magnitudes are 2021.31 kJ/mol for "
+                    "[n-propanol](https://webbook.nist.gov/cgi/cbook.cgi?ID=C71238&Mask=3) and "
+                    "1816.50 kJ/mol for [propanal](https://webbook.nist.gov/cgi/cbook.cgi?ID=C123386&Mask=7). "
+                    "For [acetaldehyde](https://webbook.nist.gov/cgi/cbook.cgi?ID=C75070&Mask=3), "
+                    "formation enthalpies give 1162.28 kJ/mol. LHV subtracts 44.004 kJ per mole "
+                    "of water formed. Other heating values are rounded screening constants."
                 )
 
             csv = display_df.to_csv(index=False).encode("utf-8")
@@ -2199,9 +2242,9 @@ with st.container(key=_motion_key):
                    *Chemical Reviews*, **119**, 7610–7672.
                    [https://doi.org/10.1021/acs.chemrev.8b00705](https://doi.org/10.1021/acs.chemrev.8b00705).
             
-                2. Perry, J. H. *Chemical Engineers' Handbook*.
-                   [https://pubs.acs.org/doi/pdf/10.1021/ed027p533.1](https://pubs.acs.org/doi/pdf/10.1021/ed027p533.1).
-                   This link is just an exerpt but a good starting point for one to go out in the wild to find this book.
+                2. Green, D. W., and Perry, R. H., eds. (2008). *Perry’s Chemical Engineers’ Handbook*,
+                   8th ed., Tables 2-3 and 2-5. For the ice-reference coefficients, see
+                   [Buck Research Instruments, CR-1A User’s Manual, Appendix 1, p. 21](https://www.hygrometers.com/wp-content/uploads/CR-1A-users-manual-2009-12.pdf).
                
                 3. NIST Chemistry WebBook. *NIST Standard Reference Database Number 69*.
                    [https://webbook.nist.gov/chemistry/](https://webbook.nist.gov/chemistry/).
@@ -2248,7 +2291,11 @@ with st.container(key=_motion_key):
         # -------------------- Tab: Calculator (Area/j with S or Inlet) --------------------
         with tab_calc, tab_validation_scope():
             st.subheader("Calculator: Provide Area, j, FE; choose Stoich S or Inlet")
-            st.caption("Multi-product, true gas vs liquid handling. Shows per-product outputs.")
+            st.caption(
+                "Enter each product’s total FE across all collection streams. "
+                "Liquid products are reported as neat-product equivalents and excluded from "
+                "the calculated dry gas outlet. CHEESE does not predict vapor–liquid partitioning."
+            )
 
             colA, colB, colC = st.columns(3)
             with colA:
@@ -2303,9 +2350,10 @@ with st.container(key=_motion_key):
             # Determine inlet, S, utilization
             if core["CO2_min_slpm"] <= EPS:
                 co2_in_slpm = 0.0 if (mode == "stoich") else float(co2_in_slpm_input or 0.0)
-                Stoich_S = (np.inf if co2_in_slpm > 0 else 1.0) if mode != "stoich" else float(S or 1.0)
-                util = 0.0 if co2_in_slpm > 0 else np.nan
-                warn = "Total FE to carbon products is zero; CO₂ minimum is 0."
+                Stoich_S = np.nan
+                util = 0.0 if co2_in_slpm > EPS else np.nan
+                warn = ("No carbon product is formed, so S is undefined. "
+                        "Use inlet-flow mode to specify a nonzero CO₂ feed.")
             else:
                 if mode == "stoich":
                     Stoich_S = max(1.0, float(S or 1.0))
@@ -2331,13 +2379,17 @@ with st.container(key=_motion_key):
             g1, g2, g3, g4 = st.columns(4)
             with g1: st.metric(f"CO₂ Minimum ({GAS_FLOW_UNIT})", format_gas_flow(core["CO2_min_slpm"]))
             with g2: st.metric(f"CO₂ Inlet ({GAS_FLOW_UNIT})", format_gas_flow(co2_in_slpm))
-            with g3: st.metric("Stoich S (inlet/min)", "∞" if not np.isfinite(Stoich_S) else f"{Stoich_S:.3f}")
+            with g3:
+                st.metric("Stoich S (inlet/min)", f"{Stoich_S:.3f}" if np.isfinite(Stoich_S) else "Not defined")
             with g4: st.metric("Utilization (%)", f"{util*100:.1f}" if np.isfinite(util) else "Not defined")
 
             g5, g6, g7 = st.columns(3)
             with g5: st.metric("Per-Unit Current (A)", f"{core['I_unit_A']:.2f}")
             with g6: st.metric("Summed cell current (A)", f"{core['I_total_A']:.2f}")
-            with g7: st.metric("Power (kW)", f"{(core['I_total_A']*V_cell)/1000.0:.2f}")
+            with g7:
+                calc_power_kw = core["I_total_A"] * V_cell / 1000.0
+                power_text = f"{calc_power_kw:.4g}" if 0 < calc_power_kw < 0.01 else f"{calc_power_kw:.2f}"
+                st.metric("Power (kW)", power_text)
             st.caption(
                 f"For series-connected cells: terminal current = {core['I_unit_A']:,.3f} A; "
                 f"stack voltage = {n_units_effective*V_cell:,.3f} V. Summed cell current is an accounting quantity. "
@@ -2410,7 +2462,10 @@ with st.container(key=_motion_key):
         # -------------------- Tab: Carbon balance and product-specific energy --------------------
         with tab_carbon, tab_validation_scope():
             st.subheader("Carbon Balance & Product-Specific Energy")
-            st.caption("Use the planning model to explore a future system, or decode crossover directly from measured inlet/outlet data.")
+            st.caption(
+                "Plan CO₂ supply and recovery or use measured streams to calculate a carbon balance. "
+                "An unexplained residual alone does not establish crossover."
+            )
 
             carbon_workflow = st.radio(
                 "Choose a carbon-balance workflow",
@@ -2425,7 +2480,7 @@ with st.container(key=_motion_key):
                     r"""
         **Planning mode** starts from the applied current and the shared
         Faradaic-efficiency distribution. The molar production rate of product
-        \(i\) is:
+        $i$ is
                     """
                 )
 
@@ -2457,11 +2512,11 @@ with st.container(key=_motion_key):
                     r"""
         where:
 
-        - \(I\) is the sum of currents across all cells.
-        - \(FE_i\) is the Faradaic efficiency of product \(i\), expressed as a fraction.
-        - \(n_{e,i}\) is the number of electrons required per mole of product \(i\).
-        - \(F\) is Faraday's constant.
-        - \(\nu_{\mathrm{CO_2},i}\) is the number of CO₂ molecules incorporated per molecule of product \(i\).
+        - $I$ is the sum of the cell currents.
+        - $FE_i$ is the fraction of current assigned to product $i$.
+        - $n_{e,i}$ is the number of electrons transferred per product molecule.
+        - $F$ is Faraday’s constant.
+        - $\nu_{\mathrm{CO_2},i}$ is the number of CO₂ molecules incorporated per product molecule.
 
         You then specify carbonate/bicarbonate formation, product recovery,
         anode-side carbon recovery, and CO₂ recycle. CHEESE uses these assumptions
@@ -2471,7 +2526,7 @@ with st.container(key=_motion_key):
         ---
 
         **Experimental mode** starts from the measured CO₂ inlet flow
-        \(V_1\), measured total cathode outlet flow \(V_2\), and the dry-gas
+        $V_1$, measured dry cathode outlet flow $V_2$, and the outlet
         composition measured by GC.
 
         For an outlet containing only CO₂, CO, and H₂, the leftover CO₂ flow is:
@@ -2537,10 +2592,10 @@ with st.container(key=_motion_key):
 
                 st.markdown(
                     r"""
-        CHEESE also supports CH₄, C₂H₄, optional liquid-product carbon, and
-        corrections for salt precipitation, dissolved-carbon accumulation,
-        product crossover, directly measured anode CO₂, and other identified
-        carbon-loss pathways.
+        Include measured CH₄, C₂H₄ and liquid-product carbon where applicable.
+        Correct the residual for salt formation, dissolved-carbon accumulation,
+        product crossover and other identified losses. Count each pathway once.
+        Use measured anode CO₂ as an independent check on the inferred crossover.
 
         The experimentally calculated residual should initially be interpreted as
         **unaccounted CO₂-equivalent carbon loss**. It represents inorganic-carbon
@@ -2633,19 +2688,18 @@ with st.container(key=_motion_key):
                 required_before_unreacted_slpm = product_carbon_slpm + carbonate_slpm + dissolved_slpm
                 feasible_carbon_balance = cb_feed_slpm + EPS >= required_before_unreacted_slpm
 
+                required_minimum_feed_slpm = minimum_gross_feed_slpm(
+                    product_carbon_slpm, carbonate_ratio_pct / 100.0, dissolved_feed_pct / 100.0
+                )
                 if product_carbon_slpm <= EPS:
-                    st.error("No carbon-containing products are being formed. Increase FE for at least one carbon product.")
-                elif dissolved_feed_pct >= 100.0:
-                    st.error("A 100% dissolved/unaccounted feed loss leaves no carbon for products. Choose a value below 100%.")
+                    st.info("A product-based carbon balance requires positive carbon-product formation.")
+                elif not np.isfinite(required_minimum_feed_slpm):
+                    st.error("A 100% dissolved/unaccounted loss leaves no carbon for products.")
                 elif not feasible_carbon_balance:
-                    required_minimum_feed_slpm = minimum_gross_feed_slpm(
-                        product_carbon_slpm, carbonate_ratio_pct / 100.0, dissolved_feed_pct / 100.0,
-                    )
-                    minimum_S_with_losses = required_minimum_feed_slpm / product_carbon_slpm
                     st.error(
-                        f"The gross feed is too small for the selected product and loss pathways. "
-                        f"Required minimum = {format_gas_flow(required_minimum_feed_slpm)} {GAS_FLOW_UNIT} "
-                        f"(effective S = {minimum_S_with_losses:.2f})."
+                        f"Minimum feasible feed = {format_gas_flow(required_minimum_feed_slpm)} "
+                        f"{GAS_FLOW_UNIT}. Maximum product-forming utilization = "
+                        f"{100 * product_carbon_slpm / required_minimum_feed_slpm:.1f}%."
                     )
                 else:
                     unreacted_slpm = max(0.0, cb_feed_slpm - required_before_unreacted_slpm)
@@ -2684,6 +2738,14 @@ with st.container(key=_motion_key):
                     with m6: st.metric(f"Net fresh CO₂ ({GAS_FLOW_UNIT})", format_gas_flow(net_fresh_feed_slpm))
                     with m7: st.metric("Recovered carbon products", f"{recovered_product_mass_kg_h:,.4f} kg/h")
                     with m8: st.metric("Fresh CO₂ / recovered product", "—" if np.isnan(kg_co2_per_kg_product) else f"{kg_co2_per_kg_product:,.3f} kg/kg")
+                    st.caption(
+                        f"Product-forming utilization = {100 * product_carbon_slpm / cb_feed_slpm:.1f}%. "
+                        f"Minimum feasible feed = {format_gas_flow(required_minimum_feed_slpm)} "
+                        f"{GAS_FLOW_UNIT}. Maximum product-forming utilization = "
+                        f"{100 * product_carbon_slpm / required_minimum_feed_slpm:.1f}%. "
+                        "Both CE values use recovered products. Cathodic selectivity uses "
+                        "formed product carbon divided by product plus carbonate/bicarbonate carbon."
+                    )
 
                     sankey_labels = [
                         "Gross CO₂ feed", "Product-bound carbon", "Carbonate / bicarbonate",
@@ -2783,10 +2845,21 @@ with st.container(key=_motion_key):
                     with a2:
                         exp_c2h4_pct = st.number_input("C₂H₄ in cathode outlet (mol%)", min_value=0.0, max_value=100.0, value=0.0, step=0.1, key="exp_c2h4_pct")
                     with a3:
-                        exp_other_gas_pct = st.number_input("Other non-CO₂ outlet gases (mol%)", min_value=0.0, max_value=100.0, value=0.0, step=0.1, key="exp_other_gas_pct", help="For example N₂, O₂, or an internal standard. These gases are excluded when CO₂ leftover is calculated.")
+                        exp_other_gas_pct = st.number_input(
+                            "Other carbon-free gases (mol%)", min_value=0.0, max_value=100.0,
+                            value=0.0, step=0.1, key="exp_other_gas_pct",
+                            help="For example, N₂ or O₂. These gases displace CO₂ but add no product carbon."
+                        )
 
                     st.markdown("**CO₂-equivalent carbon corrections**")
-                    st.caption(f"These entries use {GAS_FLOW_UNIT} CO₂-equivalent, not physical liquid volume. Convert measured carbon moles to the selected standard gas-flow equivalent.")
+                    st.caption(
+                        f"Enter carbon flows in {GAS_FLOW_UNIT} of CO₂ equivalent. "
+                        "For a separately quantified product vapor absent from the gas list, "
+                        "subtract its dry flow from V₂ and renormalize all remaining mole fractions "
+                        "to that reduced flow. Include its carbon once with liquid-product carbon. "
+                        "Exclude any carbon already entered as a crossover correction. "
+                        "If a gas remains unidentified, resolve it before interpreting the residual."
+                    )
                     b1, b2, b3 = st.columns(3)
                     with b1:
                         exp_liquid_carbon_display = gas_flow_number_input("Liquid-product carbon", default_slpm=0.0, step_slpm=0.001, key="exp_liquid_carbon")
@@ -2834,51 +2907,68 @@ with st.container(key=_motion_key):
 
                     productive_conversion = total_product_carbon_slpm / max(exp_v1_slpm, EPS)
                     gross_co2_consumption_exp = (total_product_carbon_slpm + residual_loss_slpm) / max(exp_v1_slpm, EPS)
-                    residual_carbon_selectivity = total_product_carbon_slpm / max(total_product_carbon_slpm + residual_loss_slpm, EPS)
-                    r1 = residual_loss_slpm / max(total_product_carbon_slpm, EPS)
-                    r2 = residual_loss_slpm / max(total_product_carbon_slpm + h2_slpm, EPS)
-                    r1_corrected = corrected_inorganic_xover_slpm / max(total_product_carbon_slpm, EPS)
-                    stoi_actual = (exp_v1_slpm - residual_loss_slpm) / max(total_product_carbon_slpm, EPS)
-                    stoi_gross = exp_v1_slpm / max(total_product_carbon_slpm, EPS)
+                    def decoder_ratio(numerator, denominator, percent=False):
+                        if denominator <= EPS:
+                            return "—"
+                        value = numerator / denominator
+                        return f"{100 * value:.1f}%" if percent else f"{value:.3f}"
+
+                    product_C = total_product_carbon_slpm
+                    consumed_C = product_C + residual_loss_slpm
+                    residual_carbon_selectivity = decoder_ratio(product_C, consumed_C, percent=True)
+                    r1 = decoder_ratio(residual_loss_slpm, product_C)
+                    r2 = decoder_ratio(residual_loss_slpm, product_C + h2_slpm)
+                    r1_corrected = decoder_ratio(corrected_inorganic_xover_slpm, product_C)
+                    stoi_actual = decoder_ratio(exp_v1_slpm - residual_loss_slpm, product_C)
+                    stoi_gross = decoder_ratio(exp_v1_slpm, product_C)
 
                     if residual_loss_slpm < -1e-9:
                         st.error("The inferred carbon loss is negative. Check inlet/outlet flow calibration, wet-versus-dry basis, GC normalization, leakage, and time alignment.")
                     if corrected_inorganic_xover_slpm < -1e-9:
                         st.warning("Entered corrections exceed the inferred residual loss. The corrected inorganic-carbon crossover is negative, indicating inconsistent measurements or double counting.")
 
-                    st.markdown("### 3. Experimental crossover results")
+                    st.markdown("### 3. Experimental carbon balance")
+                    st.caption(
+                        "A dash indicates an undefined ratio. The corrected residual estimates "
+                        "inorganic crossover only if other losses have been accounted for."
+                    )
                     x1, x2, x3, x4 = st.columns(4)
-                    with x1: st.metric(f"CO₂ leftover ({GAS_FLOW_UNIT})", format_gas_flow(co2_leftover_slpm))
-                    with x2: st.metric(f"Product carbon ({GAS_FLOW_UNIT} CO₂-eq)", format_gas_flow(total_product_carbon_slpm))
-                    with x3: st.metric(f"Residual CO₂ loss ({GAS_FLOW_UNIT})", format_gas_flow(residual_loss_slpm))
-                    with x4: st.metric(f"Corrected inorganic crossover ({GAS_FLOW_UNIT})", format_gas_flow(corrected_inorganic_xover_slpm))
+                    x1.metric(f"CO₂ leftover ({GAS_FLOW_UNIT})", format_gas_flow(co2_leftover_slpm))
+                    x2.metric(f"Product carbon ({GAS_FLOW_UNIT} CO₂-eq)", format_gas_flow(product_C))
+                    x3.metric(f"Residual CO₂ loss ({GAS_FLOW_UNIT} CO₂-eq)", format_gas_flow(residual_loss_slpm))
+                    x4.metric(f"Corrected residual ({GAS_FLOW_UNIT} CO₂-eq)", format_gas_flow(corrected_inorganic_xover_slpm))
 
                     x5, x6, x7, x8 = st.columns(4)
-                    with x5: st.metric("R₁ = loss / product carbon", f"{r1:.3f}")
-                    with x6: st.metric("R₂ = loss / (product + H₂)", f"{r2:.3f}")
-                    with x7: st.metric("Actual stoichiometry", f"{stoi_actual:.3f}")
-                    with x8: st.metric("Gross CO₂ consumption", f"{100*gross_co2_consumption_exp:.1f}%")
+                    x5.metric("R₁ = loss / product carbon", r1)
+                    x6.metric("R₂ = loss / (product + H₂)", r2)
+                    x7.metric("Actual stoichiometry", stoi_actual)
+                    x8.metric("Gross CO₂ consumption", f"{100*gross_co2_consumption_exp:.1f}%")
 
                     x9, x10, x11, x12 = st.columns(4)
-                    with x9: st.metric("Productive CO₂ conversion", f"{100*productive_conversion:.1f}%")
-                    with x10: st.metric("Residual carbon selectivity", f"{100*residual_carbon_selectivity:.1f}%")
-                    with x11: st.metric("Gross stoichiometry", f"{stoi_gross:.3f}")
-                    with x12: st.metric("Corrected crossover / product", f"{r1_corrected:.3f}")
+                    x9.metric("Productive CO₂ conversion", f"{100*productive_conversion:.1f}%")
+                    x10.metric("Residual carbon selectivity", residual_carbon_selectivity)
+                    x11.metric("Gross stoichiometry", stoi_gross)
+                    x12.metric("Corrected residual / product", r1_corrected)
 
                     if exp_anode_co2_slpm > EPS:
-                        anode_recovery_fraction = exp_anode_co2_slpm / max(corrected_inorganic_xover_slpm, EPS)
-                        st.info(
-                            f"Direct anode CO₂ is {format_gas_flow(exp_anode_co2_slpm)} {GAS_FLOW_UNIT}, equal to "
-                            f"{100*anode_recovery_fraction:.1f}% of the corrected inferred inorganic-carbon crossover. "
-                            "Differences can arise from dissolved anolyte carbon, gas holdup, temporal lag, or incomplete anode degassing."
-                        )
+                        if corrected_inorganic_xover_slpm > EPS:
+                            fraction = exp_anode_co2_slpm / corrected_inorganic_xover_slpm
+                            st.info(
+                                f"Measured anode CO₂ is {100*fraction:.1f}% of the corrected residual. "
+                                "Check dissolved carbon, gas holdup and timing before interpreting this ratio."
+                            )
+                        else:
+                            st.info("The anode CO₂ ratio requires a positive corrected residual.")
 
                     # GC-derived FE check for measured gas products.
                     measured_product_flows = {"CO": co_slpm, "H₂": h2_slpm, "CH₄": ch4_slpm, "C₂H₄": c2h4_slpm}
                     fe_check_rows = []
                     for product, flow_slpm in measured_product_flows.items():
                         n_dot = slpm_to_mol_s(flow_slpm, mv_L_per_mol)
-                        fe_gc = 100.0 * n_dot * PRODUCT_MAP[product]["nₑ⁻ to product"] * F / max(cb_core["I_total_A"], EPS)
+                        fe_gc = (
+                            100.0 * n_dot * PRODUCT_MAP[product]["nₑ⁻ to product"] * F / cb_core["I_total_A"]
+                            if cb_core["I_total_A"] > EPS else np.nan
+                        )
                         fe_check_rows.append({
                             "Product": product,
                             "FE (%)": cb_fe_map.get(product, 0.0),
@@ -2899,13 +2989,17 @@ with st.container(key=_motion_key):
                                 f"Measured flow ({GAS_FLOW_UNIT})": st.column_config.NumberColumn(format="%.4f"),
                             },
                         )
-                        st.caption("A systematic mismatch can indicate outlet-flow calibration, GC normalization, standard-condition mismatch, leaks, liquid products, or current/flow time misalignment.")
+                        st.caption(
+                            "GC-derived FE requires positive current. Check outlet-flow calibration, "
+                            "GC normalization, reference conditions, leakage and timing. Missing liquid "
+                            "products affect closure but do not by themselves change an individual gas FE."
+                        )
 
                     if residual_loss_slpm >= -1e-9 and corrected_inorganic_xover_slpm >= -1e-9:
                         corrected_for_plot = max(0.0, corrected_inorganic_xover_slpm)
                         sankey_labels_exp = [
                             "CO₂ inlet", "Product carbon", "CO₂ leftover", "Residual carbon loss",
-                            "Corrected inorganic crossover", "Salt carbon", "Dissolved accumulation",
+                            "Corrected residual", "Salt carbon", "Dissolved accumulation",
                             "Product crossover", "Other identified loss",
                         ]
                         sankey_source_exp = [0, 0, 0, 3, 3, 3, 3, 3]
@@ -2935,17 +3029,17 @@ with st.container(key=_motion_key):
 
                     experimental_rows = [
                         ("CO₂ inlet V₁", exp_v1_slpm),
-                        ("Total cathode outlet V₂", exp_v2_slpm),
+                        ("Cathode outlet V₂ used in balance", np.nan),
                         ("CO₂ leftover", co2_leftover_slpm),
-                        ("Gas-product carbon", gas_product_carbon_slpm),
-                        ("Liquid-product carbon", exp_liquid_carbon_slpm),
+                        ("Listed gas-product carbon", gas_product_carbon_slpm),
+                        ("Liquid and separately quantified product carbon", exp_liquid_carbon_slpm),
                         ("Total product carbon", total_product_carbon_slpm),
                         ("Residual CO₂ loss", residual_loss_slpm),
                         ("Salt carbon", exp_salt_slpm),
                         ("Dissolved-carbon accumulation", exp_dissolved_slpm),
                         ("Product crossover", exp_product_xover_slpm),
                         ("Other identified carbon loss", exp_other_loss_slpm),
-                        ("Corrected inorganic-carbon crossover", corrected_inorganic_xover_slpm),
+                        ("Corrected residual", corrected_inorganic_xover_slpm),
                         ("Directly measured anode CO₂", exp_anode_co2_slpm),
                     ]
                     experimental_df = pd.DataFrame({
@@ -2953,23 +3047,13 @@ with st.container(key=_motion_key):
                         f"CO₂-equivalent flow ({GAS_FLOW_UNIT})": [slpm_to_display(r[1]) for r in experimental_rows],
                         "mol CO₂-eq/s": [slpm_to_mol_s(r[1], mv_L_per_mol) for r in experimental_rows],
                     })
+                    experimental_df[f"Physical gas flow ({GAS_FLOW_UNIT})"] = np.nan
+                    experimental_df.loc[1, f"Physical gas flow ({GAS_FLOW_UNIT})"] = slpm_to_display(exp_v2_slpm)
                     with st.expander("View equations, table, and download", expanded=False):
-                        st.markdown(r"""
-                        For the generalized gas case used here:
-
-                        \[
-                        V_{CO_2,leftover}=V_2\left(1-c_{CO}-c_{H_2}-c_{CH_4}-c_{C_2H_4}-c_{other}\right)
-                        \]
-                        \[
-                        V_{product\ carbon}=V_2\left(c_{CO}+c_{CH_4}+2c_{C_2H_4}\right)+V_{liquid\ carbon}
-                        \]
-                        \[
-                        V_{residual\ loss}=V_1-V_{CO_2,leftover}-V_{product\ carbon}
-                        \]
-                        \[
-                        V_{corrected\ inorganic\ crossover}=V_{residual\ loss}-V_{salt}-V_{dissolved}-V_{product\ crossover}-V_{other}
-                        \]
-                        """)
+                        st.latex(r"V_{\mathrm{CO_2,left}}=V_2(1-c_{CO}-c_{H_2}-c_{CH_4}-c_{C_2H_4}-c_{other})")
+                        st.latex(r"V_P=V_2(c_{CO}+c_{CH_4}+2c_{C_2H_4})+V_{P,\ell}")
+                        st.latex(r"V_L=V_1-V_{\mathrm{CO_2,left}}-V_P")
+                        st.latex(r"V_{\mathrm{corr}}=V_L-V_{salt}-V_{dissolved}-V_{product\ xover}-V_{other\ loss}")
                         st.dataframe(experimental_df, hide_index=True, use_container_width=True)
                         st.download_button(
                             "Download experimental crossover balance (CSV)",
@@ -3021,7 +3105,13 @@ with st.container(key=_motion_key):
                 )
 
                 with st.expander("Explore voltage × FE energy sensitivity", expanded=False):
-                    energy_product = st.selectbox("Product", PRODUCT_LIST, index=0, key="cb_energy_product")
+                    energy_product = st.selectbox(
+                        "Product", PRODUCT_LIST, index=0, key="cb_energy_product", format_func=product_label
+                    )
+                    st.caption(
+                        "Each point assigns all stack DC electricity to the selected product before recovery. "
+                        "The sweep varies its FE independently of the other product FEs."
+                    )
                     es1, es2, es3, es4 = st.columns(4)
                     with es1:
                         V_min_s = st.number_input("Voltage min (V)", min_value=0.1, value=2.0, step=0.1, key="cb_Vmin")
@@ -3044,7 +3134,10 @@ with st.container(key=_motion_key):
                         for V_s in np.arange(V_min_s, V_max_s + 1e-9, V_step_s):
                             for FE_s in np.arange(FE_min_s, FE_max_s + 1e-9, FE_step_s):
                                 sec = n_e * F * V_s / ((FE_s / 100.0) * MW_kg_mol * 3.6e6)
-                                rows_energy_sens.append({"Cell voltage (V)": V_s, "FE (%)": FE_s, "kWh/kg": sec})
+                                rows_energy_sens.append({
+                                    "Cell voltage (V)": round(float(V_s), 10),
+                                    "FE (%)": round(float(FE_s), 10), "kWh/kg": sec
+                                })
                         df_energy_sens = pd.DataFrame(rows_energy_sens)
                         energy_heat = alt.Chart(df_energy_sens).mark_rect().encode(
                             x=alt.X("Cell voltage (V):O", title="Cell voltage (V)"),
@@ -3067,6 +3160,9 @@ with st.container(key=_motion_key):
                         "CO₂ Inlet", default_slpm=50.0, step_slpm=1.0, key="sz_inlet",
                     )
                     co2_in_slpm_sz = display_to_slpm(co2_in_display_sz)
+                    if co2_in_slpm_sz <= EPS:
+                        st.warning("Enter a positive CO₂ inlet to size from available feed.")
+                        raise TabValidationError()
                 else:
                     target_product_sz = st.selectbox("Target product", PRODUCT_LIST, key="sz_product",
                                                     format_func=friendly_product_name)
@@ -3079,7 +3175,7 @@ with st.container(key=_motion_key):
                         st.session_state["sz_target_unit"] = "kg/h"
                     target_unit_sz = st.selectbox("Target rate unit", target_units_sz, key="sz_target_unit")
                     st.caption("Target is electrochemical production before recovery losses. "
-                               "Liquid volumes are pure-product equivalents; formate is reported as formic-acid equivalents.")
+                               "Liquid volumes are neat-product equivalents. Formate and acetate use the corresponding acid equivalents.")
                 S_sz = st.number_input("Stoich S (inlet/min)", min_value=1.0, step=0.1, key="sz_S", on_change=sync_operating_from_tab, args=("sz", "S"))
             with col2:
                 j_val_sz = st.number_input("Current density", min_value=0.0, step=operating_input_step("sz", "j_A_m2", 10.0), key="sz_j", format="%.6g", on_change=sync_operating_from_tab, args=("sz", "j_A_m2"))
@@ -3153,17 +3249,27 @@ with st.container(key=_motion_key):
                     area_unit_label = "m²"; total_area_display = A_total_m2; per_unit_area_display = A_per_unit_m2
                     fmt_total, fmt_per_unit = "{:.3f}", "{:.4f}"
 
+                if 0 < total_area_display < (100 if show_cm2 else 0.1):
+                    fmt_total = "{:.4g}"
+                if 0 < per_unit_area_display < (100 if show_cm2 else 0.01):
+                    fmt_per_unit = "{:.4g}"
+
                 st.subheader("Sizing Results")
                 c1, c2, c3 = st.columns(3)
                 with c1:
                     st.metric(f"Total active area ({area_unit_label})", fmt_total.format(total_area_display))
-                    st.metric("Summed cell current (A)", f"{I_total_sz:.1f}")
+                    current_text = f"{I_total_sz:.4g}" if 0 < I_total_sz < 1.0 else f"{I_total_sz:.1f}"
+                    st.metric("Summed cell current (A)", current_text)
                 with c2:
                     st.metric(f"Per-unit area ({area_unit_label})", fmt_per_unit.format(per_unit_area_display))
-                    st.metric("Power (kW)", f"{P_total_kW_sz:.2f}")
+                    power_text = f"{P_total_kW_sz:.4g}" if 0 < P_total_kW_sz < 1.0 else f"{P_total_kW_sz:.2f}"
+                    st.metric("Power (kW)", power_text)
                 with c3:
                     st.metric(f"CO₂ Minimum ({GAS_FLOW_UNIT})", format_gas_flow(co2_min_slpm_sz))
                     st.metric("Utilization (%)", f"{util_sz*100:.1f}")
+                if sizing_basis == "Product target":
+                    area_text = f"{A_per_unit_cm2:.3f}" if A_per_unit_cm2 >= 0.001 else f"{A_per_unit_cm2:.4g}"
+                    st.caption(f"For Durability, enter {area_text} cm² per unit at the same cell count.")
 
                 st.subheader(f"Resulting Gas Products ({GAS_FLOW_UNIT})")
                 if gas_rows:
@@ -3214,9 +3320,14 @@ with st.container(key=_motion_key):
             with col3:
                 st.write(f"**Gas basis:** {mv_L_per_mol:.3f} L/mol")
 
-            Umin = st.number_input("Utilization min (%)", min_value=1.0, value=20.0, step=1.0, key="u_min")
-            Umax = st.number_input("Utilization max (%)", min_value=1.0, value=100.0, step=1.0, key="u_max")
+            Umin = st.number_input("Utilization min (%)", min_value=1.0, max_value=100.0,
+                                   value=20.0, step=1.0, key="u_min")
+            Umax = st.number_input("Utilization max (%)", min_value=1.0, max_value=100.0,
+                                   value=100.0, step=1.0, key="u_max")
             Ustep = st.number_input("Utilization step (%)", min_value=1.0, value=5.0, step=1.0, key="u_step")
+            if not 1.0 <= Umin <= Umax <= 100.0:
+                st.warning("Use 1% ≤ minimum utilization ≤ maximum utilization ≤ 100%.")
+                raise TabValidationError()
 
             inp_u = ElectrolyzerInputs(
                 area_value=area_u, area_unit="cm²", j_value=j_u, j_unit="mA/cm²",
@@ -3224,6 +3335,9 @@ with st.container(key=_motion_key):
                 n_units=units_u, molar_vol_L=mv_L_per_mol,
             )
             core_u = compute_core_products(inp_u)
+            if core_u["CO2_min_slpm"] <= EPS:
+                st.info("A utilization sweep requires positive carbon-product formation.")
+                raise TabValidationError()
 
             df_util = build_sensitivity_table_U(core_u, Umin, Umax, Ustep)
 
@@ -3334,6 +3448,10 @@ with st.container(key=_motion_key):
                     rows.append(row)
 
             df_grid = pd.DataFrame(rows)
+            df_grid["Liquid rate unit"] = LIQUID_FLOW_UNIT
+            df_grid["Dry gas unit"] = GAS_FLOW_UNIT
+            df_grid["Dry gas reference"] = basis_label
+            df_grid["Feed stoichiometry S"] = S1
 
             co2_min_grid_col = f"CO2_min_{GAS_FLOW_UNIT}"
             co2_in_grid_col = f"CO2_in_{GAS_FLOW_UNIT}"
@@ -3343,7 +3461,9 @@ with st.container(key=_motion_key):
                 + [co2_in_grid_col, co2_min_grid_col, "Power_kW"]
             )
             metric_labels = {f"{p}_{GAS_FLOW_UNIT}": f"{p} ({GAS_FLOW_UNIT})" for p in GASES}
-            metric_labels.update({f"{p}_liquid_rate": f"{p} ({LIQUID_FLOW_UNIT})" for p in LIQUIDS})
+            metric_labels.update({
+                f"{p}_liquid_rate": f"{product_label(p)} ({LIQUID_FLOW_UNIT})" for p in LIQUIDS
+            })
             metric_labels.update({
                 co2_in_grid_col: f"CO₂ inlet ({GAS_FLOW_UNIT})",
                 co2_min_grid_col: f"CO₂ minimum ({GAS_FLOW_UNIT})",
@@ -3439,7 +3559,7 @@ with st.container(key=_motion_key):
                     on_change=load_durability_fe_for_product,
                     format_func=product_label,
                 )
-                dur_area = st.number_input("Active area per unit (cm²)", min_value=0.0, step=operating_input_step("dur", "area_m2", 5.0), key="dur_area", format="%.6g", on_change=sync_operating_from_tab, args=("dur", "area_m2"))
+                dur_area = st.number_input("Active area per unit (cm²)", min_value=0.0, step=operating_input_step("dur", "area_m2", 5.0), key="dur_area", format="%.9g", on_change=sync_operating_from_tab, args=("dur", "area_m2"))
             with d2:
                 dur_j = st.number_input("Current density (mA/cm²)", min_value=0.0, step=operating_input_step("dur", "j_A_m2", 10.0), key="dur_j", format="%.6g", on_change=sync_operating_from_tab, args=("dur", "j_A_m2"))
                 dur_units = n_units_global if use_stack_global else 1
@@ -3509,12 +3629,26 @@ with st.container(key=_motion_key):
             else:
                 t_ce = np.inf
 
-            trigger_name, cycle_life_h = first_positive_minimum({
+            initial_split = {p: float(st.session_state[_global_fe_key(p)]) for p in PRODUCT_LIST}
+            initial_split[dur_product] = float(dur_FE0)
+            try:
+                validate_fe_distribution(initial_split)
+            except ValueError as exc:
+                st.error(str(exc))
+                raise TabValidationError()
+
+            limits = {
                 "Voltage limit": t_voltage,
                 "FE limit": t_fe,
                 "Carbon-efficiency limit": t_ce,
                 "Scheduled stack-hour limit": scheduled_stack_hours,
-            })
+            }
+            trigger_name, cycle_life_h = first_positive_minimum(limits)
+            simultaneous = [
+                name for name, hours in limits.items()
+                if np.isfinite(hours) and hours > EPS
+                and np.isclose(hours, cycle_life_h, rtol=1e-10, atol=1e-9)
+            ]
 
             if not np.isfinite(cycle_life_h) or cycle_life_h <= EPS:
                 st.error("No valid positive stack-life limit was found. Check degradation rates and thresholds.")
@@ -3648,9 +3782,12 @@ with st.container(key=_motion_key):
 
                 r1, r2, r3, r4 = st.columns(4)
                 with r1: st.metric("Scenario stack life", f"{cycle_life_h:,.0f} h")
-                with r2: st.metric("Limiting trigger", trigger_name)
+                with r2:
+                    st.metric("Limiting trigger", trigger_name if len(simultaneous) <= 1 else f"{len(simultaneous)} limits")
                 with r3: st.metric("Stack replacements", f"{replacements:,d}")
                 with r4: st.metric("Actual operating hours", f"{actual_operating_h:,.0f} h")
+                if len(simultaneous) > 1:
+                    st.caption("Limits reached together at the end of each full cycle — " + ", ".join(simultaneous) + ".")
 
                 r5, r6, r7, r8 = st.columns(4)
                 with r5: st.metric(f"Lifetime {product_label(dur_product)}", f"{total_product_kg:,.1f} kg")
