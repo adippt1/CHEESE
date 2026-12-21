@@ -94,6 +94,8 @@ EPS = 1e-12
 
 # Molar volume options (L/mol)
 MV_OPTIONS = {
+    # A quick sanity check before blaming the GC calibrations: what does your flow controller call standard? In my experience working with different flow meters/controllers,
+    # MKS and AliCat sometimes have different references between STP and SATP it is SATP.
     "STP (0°C, 1 atm) — 22.414 L/mol": 22.414,
     "SATP (25°C, 1 atm) — 24.465 L/mol": 24.465,
 }
@@ -308,7 +310,7 @@ def sanitize_numeric_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 # E0 stores the reversible cell voltage used in the energy calculation.
 # E0 = 1.23 V - Ered (Nitopi et al., Table 2, doi:10.1021/acs.chemrev.8b00705).
-# Use aqueous reference states for the oxygenates below. MGO has no assigned E0.
+# Use aqueous reference states for the oxygenates below. I couldn't find any values for E0 for MGO at the time of writing code so it has no assigned E0. Can be updated in the future.
 # Corrected heating values use NIST SRD 69 thermochemistry at 298.15 K:
 # CO: (393.51 - 110.53)/28.010 = 10.10 MJ/kg, LHV = HHV.
 # Ethylene: HHV = 1411.20/28.054 = 50.30 MJ/kg.
@@ -1017,6 +1019,7 @@ def compute_core_products(inp: ElectrolyzerInputs) -> Dict[str, float]:
     for p in PRODUCT_LIST:
         fe_frac = fe_to_frac(inp.fe_map_pct.get(p, 0.0))
         n_e = PRODUCT_MAP[p]["nₑ⁻ to product"]
+        # I count carbon atoms here. one mol ethylene converts 2 mol CO2
         co2_per = PRODUCT_MAP[p]["co2_per_mol"]
         phase = PRODUCT_MAP[p]["Phase"].lower()
 
