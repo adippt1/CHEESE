@@ -47,7 +47,7 @@ Advanced Mode exposes the complete engineering calculation framework.
 - Downloadable CSV result tables
 
 CHEESE includes built-in properties for CO, H<sub>2</sub>, CH<sub>4</sub>, C<sub>2</sub>H<sub>4</sub>, methanol, ethanol,
-formate, and methylglyoxal.
+formate, acetate, n-propanol, propanal (propionaldehyde), and methylglyoxal.
 
 ## Requirements
 
